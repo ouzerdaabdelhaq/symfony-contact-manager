@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du contact{% endblock %}
+
+{% block body %}
+    <h1>Détails du contact</h1>
+    <div class="mt-3">
+        <strong>Groupes :</strong>
+
+        {% if contact.groups is empty %}
+            <span class="text-muted">Aucun groupe</span>
+        {% else %}
+            {% for group in contact.groups %}
+                <span class="badge bg-primary">{{ group.name }}</span>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <p><strong>ID :</strong> {{ contact.id }}</p>
+    <p><strong>Prénom :</strong> {{ contact.firstName }}</p>
+    <p><strong>Nom :</strong> {{ contact.lastName }}</p>
+    <p><strong>Email :</strong> {{ contact.email ?? 'Non renseigné' }}</p>
+    <p><strong>Téléphone :</strong> {{ contact.phone }}</p>
+    <p><strong>Adresse :</strong> {{ contact.address ?? 'Non renseignée' }}</p>
+
+    <p>
+        <strong>Date de création :</strong>
+        {{ contact.createdAt ? contact.createdAt|date('d/m/Y H:i') : 'Non renseignée' }}
+    </p>
+
+    <a href="{{ path('contact_edit', {id: contact.id}) }}">
+        Modifier
+    </a>
+
+    <a href="{{ path('contact_index') }}">
+        Retour à la liste
+    </a>
+{% endblock %}

@@ -1,0 +1,20 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un contact{% endblock %}
+
+{% block body %}
+    <h1>Modifier le contact</h1>
+
+    {{ include('contact/_form.html.twig', {
+        button_label: 'Enregistrer les modifications'
+    }) }}
+
+    <p>
+        <a href="{{ path('contact_show', {
+            id: contact.id
+        }) }}">
+            Retour aux détails
+        </a>
+    </p>
+{% endblock %}

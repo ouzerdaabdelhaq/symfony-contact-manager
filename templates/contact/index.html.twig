@@ -1,0 +1,243 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des contacts{% endblock %}
+
+{% block body %}
+    <h1>Gestion des contacts</h1>
+
+    <form 
+        method="get" 
+        action="{{ path('contact_index') }}" 
+        class="mb-3" 
+        style="max-width: 100%; width: 100%; padding: 20px;"
+        data-turbo="false"
+        >
+        <div class="input-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search|default('') }}"
+                class="form-control"
+                placeholder="Rechercher par prénom ou nom..."
+                style="flex: 1; width: auto; margin: 0;"
+            >
+
+            <select name="group" class="form-select" style="width: auto;">
+                <option value="" {% if selectedGroup is null %}selected{% endif %}>
+                    Tous les groupes
+                </option>
+
+                {% for group in groups %}
+                    <option
+                        value="{{ group.id }}"
+                        {% if selectedGroup == group.id %}selected{% endif %}
+                    >
+                        {{ group.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Rechercher
+            </button>
+
+            {% if search or selectedGroup is not null %}
+                <a href="{{ path('contact_index') }}" class="btn btn-secondary">
+                    Réinitialiser
+                </a>
+            {% endif %}
+
+        </div>
+    </form>
+
+    <p>
+        <a href="{{ path('contact_new') }}">
+            + Ajouter un contact
+        </a>
+    </p>
+
+    <form
+        id="exportForm"
+        method="get"
+        action="{{ path('contact_export_csv') }}"
+        class="mb-3"
+        data-turbo="false"
+    >
+        <input type="hidden" name="q" value="{{ search }}">
+        <input type="hidden" name="group" value="{{ selectedGroup }}">
+
+        <button type="submit" class="btn btn-success">
+            Exporter en CSV
+        </button>
+
+        <span class="ms-2 text-muted">
+            Sélectionnés : <strong id="selectedCount">0</strong>
+        </span>
+    </form>
+
+    {% for message in app.flashes('success') %}
+        <p style="color: green;">
+            {{ message }}
+        </p>
+    {% endfor %}
+
+    {% if contacts is empty %}
+        {% if search or selectedGroup %}
+            <p>Aucun contact ne correspond aux critères sélectionnés.</p>
+        {% else %}
+            <p>Aucun contact enregistré.</p>
+        {% endif %}
+    {% else %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>
+                        <input
+                            type="checkbox"
+                            id="selectAll"
+                            title="Sélectionner tous les contacts"
+                        >
+                        Tout
+                    </th>
+                    <th>ID</th>
+                    <th>Prénom</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Actions</th>
+                    <th>
+                        <a href="{{ path('group_index') }}" class="text-decoration-none text-dark">
+                            Groups
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for contact in contacts %}
+                    <tr>
+                        <td>
+                            <input
+                                type="checkbox"
+                                class="contact-checkbox"
+                                name="ids[]"
+                                value="{{ contact.id }}"
+                                form="exportForm"
+                            >
+                        </td>
+                        <td>{{ contact.id }}</td>
+                        <td>{{ contact.firstName }}</td>
+                        <td>{{ contact.lastName }}</td>
+                        <td>{{ contact.email ?? '-' }}</td>
+                        <td>{{ contact.phone }}</td>
+
+                        <td>
+                            <a href="{{ path('contact_show', {
+                                id: contact.id
+                            }) }}">Voir</a>
+
+                            <a href="{{ path('contact_edit', {
+                                id: contact.id
+                            }) }}">Modifier</a>
+
+                            {{ include('contact/_delete_form.html.twig', {
+                                contact: contact
+                            }) }}
+                        </td>
+                        <td>
+                            {% for group in contact.groups %}
+                                <span class="badge bg-primary">{{ group.name }}</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <script>
+        
+        (function () {
+            function updateSelection() {
+                const checkboxes = document.querySelectorAll('.contact-checkbox');
+                const checked = document.querySelectorAll(
+                    '.contact-checkbox:checked'
+                ).length;
+
+                const selectedCount = document.getElementById('selectedCount');
+                const selectAll = document.getElementById('selectAll');
+
+                if (selectedCount) {
+                    selectedCount.textContent = checked;
+                }
+
+                if (selectAll) {
+                    selectAll.checked =
+                        checkboxes.length > 0 &&
+                        checked === checkboxes.length;
+
+                    selectAll.indeterminate =
+                        checked > 0 &&
+                        checked < checkboxes.length;
+                }
+            }
+
+            // Sélectionner ou désélectionner tous les contacts
+            document.addEventListener('change', function (event) {
+                if (event.target.matches('#selectAll')) {
+                    document.querySelectorAll('.contact-checkbox').forEach(
+                        function (checkbox) {
+                            checkbox.checked = event.target.checked;
+                        }
+                    );
+                }
+
+                if (
+                    event.target.matches('#selectAll') ||
+                    event.target.matches('.contact-checkbox')
+                ) {
+                    updateSelection();
+                }
+            });
+
+            // Observer uniquement le tableau, pas toute la page
+            function observeContactsTable() {
+                const table = document.querySelector('table');
+
+                if (!table || table.dataset.selectionObserver === 'active') {
+                    return;
+                }
+
+                table.dataset.selectionObserver = 'active';
+
+                const observer = new MutationObserver(function () {
+                    updateSelection();
+                });
+
+                observer.observe(table, {
+                    childList: true,
+                    subtree: true
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                observeContactsTable();
+                updateSelection();
+            });
+
+            document.addEventListener('turbo:load', function () {
+                observeContactsTable();
+                updateSelection();
+            });
+
+            updateSelection();
+        })();
+        
+    </script>
+
+{% endblock %}
+

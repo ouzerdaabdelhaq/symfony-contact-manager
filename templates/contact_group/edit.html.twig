@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le groupe{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Modifier : {{ group.name }}</h1>
+
+    {{ include('contact_group/_form.html.twig', {
+        button_label: 'Mettre à jour'
+    }) }}
+</div>
+{% endblock %}

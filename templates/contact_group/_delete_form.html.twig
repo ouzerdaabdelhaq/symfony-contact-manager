@@ -1,0 +1,11 @@
+<form method="post"
+      action="{{ path('group_delete', {id: group.id}) }}"
+      class="d-inline"
+      onsubmit="return confirm('Voulez-vous vraiment supprimer ce groupe ?');">
+
+    <input type="hidden"
+           name="_token"
+           value="{{ csrf_token('delete-group' ~ group.id) }}">
+
+    <button class="btn btn-sm btn-danger">Supprimer</button>
+</form>

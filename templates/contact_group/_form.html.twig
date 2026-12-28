@@ -1,0 +1,7 @@
+{{ form_start(form) }}
+    {{ form_row(form.name) }}
+    {{ form_row(form.description) }}
+
+    <button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+    <a href="{{ path('group_index') }}" class="btn btn-secondary">Annuler</a>
+{{ form_end(form) }}

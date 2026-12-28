@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des groupes{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Mes groupes</h1>
+        <a href="{{ path('group_new') }}" class="btn btn-primary">
+            Nouveau groupe
+        </a>
+        <a href="{{ path('contact_index') }}" style="color: #94a3b8; text-decoration: none; font-weight: 500; padding: 10px 16px; border: 1px solid #334155; border-radius: 8px; background: rgba(15, 23, 42, 0.7);">
+            ← Retour aux contacts
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% if groups is empty %}
+        <div class="alert alert-info">
+            Aucun groupe enregistré.
+        </div>
+    {% else %}
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Nombre de contacts</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in groups %}
+                    <tr>
+                        <td>{{ group.name }}</td>
+                        <td>{{ group.description ?: '—' }}</td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ group.contacts|length }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ path('group_show', {id: group.id}) }}"
+                               class="btn btn-sm btn-info">Voir</a>
+
+                            <a href="{{ path('group_edit', {id: group.id}) }}"
+                               class="btn btn-sm btn-warning">Modifier</a>
+
+                            {{ include('contact_group/_delete_form.html.twig') }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

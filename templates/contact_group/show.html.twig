@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du groupe{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>{{ group.name }}</h1>
+
+    <p>
+        <strong>Description :</strong>
+        {{ group.description ?: 'Aucune description' }}
+    </p>
+
+    <h3 class="mt-4">
+        Contacts associés ({{ group.contacts|length }})
+    </h3>
+
+    {% if group.contacts is empty %}
+        <p class="text-muted">Aucun contact dans ce groupe.</p>
+    {% else %}
+        <ul class="list-group mb-3">
+            {% for contact in group.contacts %}
+                <li class="list-group-item">
+                    {{ contact.firstName }} {{ contact.lastName }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <a href="{{ path('group_edit', {id: group.id}) }}"
+       class="btn btn-warning">Modifier</a>
+
+    <a href="{{ path('group_index') }}"
+       class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}
