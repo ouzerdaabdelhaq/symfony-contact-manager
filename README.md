@@ -124,7 +124,7 @@ http://127.0.0.1:8000
 
 ## Screenshots
 
-Screenshots of the application will be added here.
+
 
 ### Contacts Dashboard
 
